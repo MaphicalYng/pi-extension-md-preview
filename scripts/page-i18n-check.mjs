@@ -106,10 +106,10 @@ check(anchorKeys.size > 0, "renderPage emits no data-i18n anchors");
 check(missingAnchors.length === 0, "data-i18n anchors reference missing keys: " + missingAnchors.join(", "));
 check(!/T\.(?:revDoneToast|resDoneToast)\b/.test(PAGE_JS_SRC), "PAGE_JS still references a removed revise-toast key");
 check(pageSrc.includes('clone.setAttribute("data-export-i18n", JSON.stringify(T))'), "buildExportDocument does not freeze data-export-i18n");
-const CLONE_STRIP = ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "queueGroup", "revToast"];
+const CLONE_STRIP = ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "mediaModal", "queueGroup", "revToast"];
 check(
 	pageSrc.includes(
-		'removeInClone(clone, ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "queueGroup", "revToast"])',
+		'removeInClone(clone, ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "mediaModal", "queueGroup", "revToast"])',
 	),
 	"export does not strip every UI-only node via the pinned removeInClone list",
 );
@@ -339,6 +339,28 @@ check(/removeAllRanges\(\)/.test(closePanelBody) && /pendingRange = null;/.test(
 // (e) The revise copy promises the document, not just the marks.
 check(STRINGS.en.reviseDone.indexOf("document has been updated") >= 0, "STRINGS.en.reviseDone text was not updated");
 check(STRINGS.zh.reviseDone.indexOf("文档已更新") >= 0, "STRINGS.zh.reviseDone text was not updated");
+
+/* 5f. Media zoom & download (mermaid + images). */
+check(pageSrc.includes('id="mediaModal"'), "render is missing #mediaModal");
+check(pageSrc.includes('id="mediaModalStage"'), "render is missing #mediaModalStage");
+check(pageSrc.includes('id="mediaModalCanvas"'), "render is missing #mediaModalCanvas");
+check(pageSrc.includes('id="mediaDlPrimary"'), "render is missing #mediaDlPrimary");
+check(pageSrc.includes('id="mediaDlPng"'), "render is missing #mediaDlPng");
+check(pageSrc.includes('id="mediaZoomOut"'), "render is missing #mediaZoomOut");
+check(pageSrc.includes('id="mediaZoomReset"'), "render is missing #mediaZoomReset");
+check(pageSrc.includes('id="mediaZoomIn"'), "render is missing #mediaZoomIn");
+check(pageSrc.includes('id="mediaModalClose"'), "render is missing #mediaModalClose");
+check(/function buildMediaActions\(\)/.test(pageSrc), "PAGE_JS missing buildMediaActions");
+check(/function openMediaModal\(/.test(pageSrc), "PAGE_JS missing openMediaModal");
+check(/function closeMediaModal\(\)/.test(pageSrc), "PAGE_JS missing closeMediaModal");
+check(/function enhanceMedia\(/.test(pageSrc), "PAGE_JS missing enhanceMedia");
+check(/function downloadMermaidSvg\(/.test(pageSrc), "PAGE_JS missing downloadMermaidSvg");
+check(/function downloadMermaidPng\(/.test(pageSrc), "PAGE_JS missing downloadMermaidPng");
+check(/function downloadMediaImage\(/.test(pageSrc), "PAGE_JS missing downloadMediaImage");
+check(/function applyMediaZoom\(/.test(pageSrc), "PAGE_JS missing applyMediaZoom");
+check(/enhanceMedia\(document\)/.test(pageSrc), "boot does not call enhanceMedia after renderMermaidBlocks");
+check(/enhanceMedia\(content\)/.test(pageSrc), "applyUpdate does not call enhanceMedia after renderMermaidBlocks");
+check(/\.qa-modal\.show, \.media-modal\.show/.test(pageSrc), "settings Escape handler does not check media modal");
 
 /* Report. */
 if (failures.length) {

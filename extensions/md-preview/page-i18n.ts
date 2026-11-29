@@ -106,6 +106,21 @@ export interface PageStrings {
 	qaReadHint: string;
 	qaClose: string;
 
+	// ---- media lightbox & individual download ----
+	mediaZoom: string;
+	mediaDownload: string;
+	mediaDownloadSvg: string;
+	mediaDownloadPng: string;
+	mediaZoomOut: string;
+	mediaZoomIn: string;
+	mediaZoomReset: string;
+	mediaMermaidTitle: string;
+	mediaImageTitle: string;
+	mediaSavedToast: string;
+	mediaDownloadFailToast: string;
+	mediaCorsOpenToast: string;
+	mediaPngFallbackToast: string;
+
 	// ---- stashed queues (batch ask / batch revise) ----
 	queueGroupAria: string;
 	queueAskBtn: string;
@@ -246,6 +261,20 @@ export const STRINGS: Record<Lang, PageStrings> = {
 		qaReadHint: "Highlighted text was visible before expanding",
 		qaClose: "Close",
 
+		mediaZoom: "Enlarge",
+		mediaDownload: "Download",
+		mediaDownloadSvg: "SVG",
+		mediaDownloadPng: "PNG",
+		mediaZoomOut: "Zoom out",
+		mediaZoomIn: "Zoom in",
+		mediaZoomReset: "Reset zoom",
+		mediaMermaidTitle: "Mermaid diagram",
+		mediaImageTitle: "Image",
+		mediaSavedToast: "Saved {name}",
+		mediaDownloadFailToast: "Failed to download media",
+		mediaCorsOpenToast: "Opened original image in a new tab (cross-origin restriction)",
+		mediaPngFallbackToast: "PNG export blocked by browser; saved SVG instead",
+
 		queueGroupAria: "Stashed batches",
 		queueAskBtn: "Ask",
 		queueRevBtn: "Revise",
@@ -375,6 +404,20 @@ export const STRINGS: Record<Lang, PageStrings> = {
 		qaFullTitle: "完整回复",
 		qaReadHint: "色块标注展开前已显示的内容",
 		qaClose: "关闭",
+
+		mediaZoom: "放大查看",
+		mediaDownload: "下载保存",
+		mediaDownloadSvg: "SVG",
+		mediaDownloadPng: "PNG",
+		mediaZoomOut: "缩小",
+		mediaZoomIn: "放大",
+		mediaZoomReset: "重置缩放",
+		mediaMermaidTitle: "Mermaid 图表",
+		mediaImageTitle: "图片",
+		mediaSavedToast: "已保存 {name}",
+		mediaDownloadFailToast: "下载保存失败",
+		mediaCorsOpenToast: "因跨域限制无法直接下载，已在新标签页打开原图",
+		mediaPngFallbackToast: "浏览器限制导出该图表为 PNG，已改为下载 SVG",
 
 		queueGroupAria: "暂存的批次",
 		queueAskBtn: "问答",

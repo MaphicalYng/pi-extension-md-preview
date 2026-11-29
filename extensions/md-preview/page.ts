@@ -935,7 +935,14 @@ html[data-export] .chat-list { overflow: visible; }
 .content .footnote-backrefs a:hover { color: var(--accent); }
 .content .footnote-backrefs sup { font-size: 0.7em; }
 
-.content img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow-1); }
+.content img,
+.qa-a img,
+.qa-modal-body img,
+.chat-body img { max-width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow-1); cursor: zoom-in; }
+.content a img,
+.qa-a a img,
+.qa-modal-body a img,
+.chat-body a img { cursor: pointer; }
 
 .content code {
 	font-family: var(--font-mono);
@@ -1039,7 +1046,12 @@ html[data-export] .chat-list { overflow: visible; }
 	line-height: 1.7;
 	white-space: pre;
 }
-.content .mermaid-rendered { text-align: center; }
+.content .mermaid-rendered,
+.qa-a .mermaid-rendered,
+.qa-modal-body .mermaid-rendered,
+.chat-body .mermaid-rendered { position: relative; text-align: center; cursor: zoom-in; }
+html[data-export] .content img,
+html[data-export] .content .mermaid-rendered { cursor: auto; }
 .content pre.mermaid svg,
 .content .mermaid-rendered svg { max-width: 100%; height: auto; }
 .content .mermaid-rendered.mermaid-enter {
@@ -1061,6 +1073,175 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 }
 /* Render failed: keep plain-source styling, only add a warning-colored border. */
 .content pre.mermaid[data-status="error"] { border: 1px solid var(--mmd-err); }
+
+/* ---------- media actions & lightbox modal ---------- */
+
+.media-img-wrap {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+	line-height: 0;
+	vertical-align: middle;
+}
+.media-actions {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	z-index: 4;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px;
+	border-radius: 9px;
+	background: var(--bg-elev);
+	border: 1px solid var(--border);
+	box-shadow: var(--shadow-1);
+	opacity: 0;
+	transition: opacity 0.16s var(--ease);
+}
+.mermaid-rendered:hover .media-actions,
+.mermaid-rendered:focus-within .media-actions,
+.media-img-wrap:hover .media-actions,
+.media-img-wrap:focus-within .media-actions { opacity: 1; }
+@media (hover: none) {
+	.media-actions { opacity: 0.92; }
+}
+.media-action-btn {
+	appearance: none;
+	border: 0;
+	background: transparent;
+	color: var(--text-2);
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+.media-action-btn:hover { color: var(--accent); background: var(--accent-soft); }
+.media-action-btn:active { transform: scale(0.93); }
+
+.media-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 450;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(14, 17, 22, 0.68);
+	animation: qa-modal-scrim-in 180ms var(--ease) both;
+}
+.media-modal.show { display: flex; }
+.media-modal-card {
+	width: min(94vw, 1240px);
+	height: min(90vh, 900px);
+	display: flex;
+	flex-direction: column;
+	background: var(--bg-elev);
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	box-shadow: var(--shadow-2);
+	overflow: hidden;
+	transform-origin: center;
+	animation: qa-modal-card-in 200ms var(--ease) both;
+}
+.media-modal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--border);
+	flex-shrink: 0;
+}
+.media-modal-title {
+	font-weight: 600;
+	font-size: 0.9rem;
+	color: var(--text);
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.media-modal-tools {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+.media-modal-tool,
+.media-modal-dl {
+	appearance: none;
+	border: 1px solid var(--border);
+	background: var(--bg);
+	color: var(--text-2);
+	font: inherit;
+	font-size: 0.78rem;
+	font-weight: 550;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 7px;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	cursor: pointer;
+	transition: color 0.16s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+.media-modal-dl svg { width: 14px; height: 14px; flex-shrink: 0; }
+.media-modal-tool:hover,
+.media-modal-dl:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.media-modal-tool[hidden],
+.media-modal-dl[hidden] { display: none; }
+.media-modal-zoom-val { min-width: 54px; justify-content: center; font-variant-numeric: tabular-nums; }
+.media-modal-close {
+	appearance: none;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: 1.25rem;
+	line-height: 1;
+	color: var(--text-3);
+	cursor: pointer;
+	padding: 2px 7px;
+	border-radius: 6px;
+}
+.media-modal-close:hover { color: var(--text); background: var(--accent-soft); }
+.media-modal-stage {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	display: flex;
+	padding: 24px;
+	background: var(--bg);
+}
+.media-modal[data-media-kind="mermaid"] .media-modal-stage { background: var(--code-bg); }
+.media-modal-stage.is-pannable { cursor: grab; }
+.media-modal-stage.is-panning { cursor: grabbing; user-select: none; }
+.media-modal-canvas {
+	margin: auto;
+	flex-shrink: 0;
+	line-height: 0;
+}
+.media-modal-canvas img {
+	display: block;
+	border-radius: 8px;
+	box-shadow: var(--shadow-1);
+	max-width: none;
+}
+.media-modal-canvas svg {
+	display: block;
+	max-width: none !important;
+}
+@media (max-width: 640px) {
+	.media-modal { padding: 10px; }
+	.media-modal-card { width: 100%; height: 92vh; border-radius: 12px; }
+	.media-modal-head { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+	.media-modal-stage { padding: 14px; }
+}
 
 /* ---------- tables ---------- */
 
@@ -1782,7 +1963,7 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 	.chat { position: static; width: auto; max-height: none; margin-top: 32px; border: 0; padding: 0; background: none; }
 	.chat-list { overflow: visible; }
 	.code-block { break-inside: avoid; }
-	.qa-sel-bar, .queue-group, .rev-toast, .sr-only { display: none !important; }
+	.qa-sel-bar, .queue-group, .rev-toast, .sr-only, .media-actions, .media-modal { display: none !important; }
 	.rev-flash { background: none !important; box-shadow: none !important; }
 }
 `;
@@ -2413,7 +2594,7 @@ const PAGE_JS = `
 		// The full-reply modal and the ask panel own Escape while they are up.
 		document.addEventListener("keydown", function (e) {
 			if (e.key !== "Escape" || settingsPanel.hasAttribute("hidden")) return;
-			if (document.querySelector(".qa-modal.show")) return;
+			if (document.querySelector(".qa-modal.show, .media-modal.show")) return;
 			var askPanelEl = document.getElementById("askPanel");
 			if (askPanelEl && !askPanelEl.hasAttribute("hidden")) return;
 			e.preventDefault();
@@ -2734,6 +2915,7 @@ const PAGE_JS = `
 				var box = document.createElement("div");
 				box.className = animate ? "mermaid-rendered mermaid-enter" : "mermaid-rendered";
 				box.innerHTML = svg;
+				box.appendChild(buildMediaActions());
 				pre.parentNode.insertBefore(box, pre.nextSibling);
 				pre.style.display = "none";
 				pre.setAttribute("data-mmd", "done");
@@ -2809,6 +2991,432 @@ const PAGE_JS = `
 		}
 	}
 
+	/* ---------- media zoom & individual download (images + rendered mermaid) ---------- */
+
+	var MEDIA_ICON_ZOOM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+	var MEDIA_ICON_DL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M6.5 10.5 12 16l5.5-5.5"/><path d="M4.5 19.5h15"/></svg>';
+	var mediaModal = document.getElementById("mediaModal");
+	var mediaModalTitle = document.getElementById("mediaModalTitle");
+	var mediaModalStage = document.getElementById("mediaModalStage");
+	var mediaModalCanvas = document.getElementById("mediaModalCanvas");
+	var mediaZoomOut = document.getElementById("mediaZoomOut");
+	var mediaZoomReset = document.getElementById("mediaZoomReset");
+	var mediaZoomIn = document.getElementById("mediaZoomIn");
+	var mediaDlPrimary = document.getElementById("mediaDlPrimary");
+	var mediaDlPng = document.getElementById("mediaDlPng");
+	var mediaModalClose = document.getElementById("mediaModalClose");
+	var mediaState = null;
+	var mediaDragged = false;
+
+	function buildMediaActions() {
+		var bar = document.createElement("div");
+		bar.className = "media-actions";
+		var zoomBtn = document.createElement("button");
+		zoomBtn.type = "button";
+		zoomBtn.className = "media-action-btn";
+		zoomBtn.setAttribute("data-media-act", "zoom");
+		zoomBtn.setAttribute("data-i18n-title", "mediaZoom");
+		zoomBtn.setAttribute("data-i18n-aria", "mediaZoom");
+		zoomBtn.title = T.mediaZoom || "Enlarge";
+		zoomBtn.setAttribute("aria-label", T.mediaZoom || "Enlarge");
+		zoomBtn.innerHTML = MEDIA_ICON_ZOOM;
+		var dlBtn = document.createElement("button");
+		dlBtn.type = "button";
+		dlBtn.className = "media-action-btn";
+		dlBtn.setAttribute("data-media-act", "download");
+		dlBtn.setAttribute("data-i18n-title", "mediaDownload");
+		dlBtn.setAttribute("data-i18n-aria", "mediaDownload");
+		dlBtn.title = T.mediaDownload || "Download";
+		dlBtn.setAttribute("aria-label", T.mediaDownload || "Download");
+		dlBtn.innerHTML = MEDIA_ICON_DL;
+		bar.appendChild(zoomBtn);
+		bar.appendChild(dlBtn);
+		return bar;
+	}
+
+	function wrapMediaImage(img) {
+		if (!img || !img.parentNode) return;
+		if (img.closest && (img.closest(".media-img-wrap") || img.closest("a") || img.closest("#mediaModal"))) return;
+		if (!img.complete || img.naturalWidth < 80 || img.naturalHeight < 48) return;
+		var wrap = document.createElement("span");
+		wrap.className = "media-img-wrap";
+		img.parentNode.insertBefore(wrap, img);
+		wrap.appendChild(img);
+		wrap.appendChild(buildMediaActions());
+	}
+
+	function enhanceMedia(scope) {
+		var rootEl = scope || document;
+		var diagrams = rootEl.querySelectorAll(".mermaid-rendered");
+		for (var i = 0; i < diagrams.length; i++) {
+			if (!diagrams[i].querySelector(".media-actions") && diagrams[i].querySelector("svg")) {
+				diagrams[i].appendChild(buildMediaActions());
+			}
+		}
+		var imgs = rootEl.querySelectorAll(".content img, .chat-body img, .qa-modal-body img");
+		for (var j = 0; j < imgs.length; j++) {
+			var img = imgs[j];
+			if (img.closest && (img.closest(".media-img-wrap") || img.closest("a") || img.closest("#mediaModal"))) continue;
+			if (img.complete && img.naturalWidth > 0) {
+				wrapMediaImage(img);
+			} else if (!img.getAttribute("data-media-bound")) {
+				img.setAttribute("data-media-bound", "1");
+				(function (target) {
+					target.addEventListener("load", function () { wrapMediaImage(target); }, { once: true });
+				})(img);
+			}
+		}
+	}
+
+	function mediaDocPrefix() {
+		var sub = document.querySelector(".doc-sub");
+		var name = sub ? baseName(sub.textContent || "") : "";
+		name = name.replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9\\u4e00-\\u9fff._-]+/g, "-").replace(/^-+|-+$/g, "");
+		return name || "document";
+	}
+
+	function sanitizeFileStem(raw, fallback) {
+		var s = String(raw || "").trim()
+			.replace(/[\\\\/:*?"<>|\\r\\n]+/g, "-")
+			.replace(/\\s+/g, "-")
+			.replace(/-+/g, "-")
+			.replace(/^-+|-+$/g, "");
+		if (s.length > 48) s = s.slice(0, 48).replace(/-+$/, "");
+		return s || fallback;
+	}
+
+	function triggerBlobDownload(blob, filename) {
+		var url = URL.createObjectURL(blob);
+		var a = document.createElement("a");
+		a.href = url;
+		a.download = filename;
+		document.body.appendChild(a);
+		a.click();
+		document.body.removeChild(a);
+		setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+	}
+
+	function extFromMime(mime) {
+		var m = String(mime || "").toLowerCase().split(";")[0].trim();
+		if (m === "image/png") return "png";
+		if (m === "image/jpeg" || m === "image/jpg") return "jpg";
+		if (m === "image/gif") return "gif";
+		if (m === "image/webp") return "webp";
+		if (m === "image/svg+xml") return "svg";
+		if (m === "image/avif") return "avif";
+		if (m === "image/bmp") return "bmp";
+		if (m === "image/x-icon" || m === "image/vnd.microsoft.icon") return "ico";
+		return "";
+	}
+
+	function mermaidFilename(boxEl, ext) {
+		var all = document.querySelectorAll(".mermaid-rendered");
+		var idx = 1;
+		for (var i = 0; i < all.length; i++) {
+			if (all[i] === boxEl) { idx = i + 1; break; }
+		}
+		return mediaDocPrefix() + "-mermaid-" + idx + "." + ext;
+	}
+
+	function imageFilename(imgEl, mime) {
+		var src = imgEl.getAttribute("src") || "";
+		var mimeExt = extFromMime(mime);
+		if (src && src.slice(0, 5) !== "data:" && src.indexOf("/asset/") !== 0) {
+			try {
+				var u = new URL(src, location.href);
+				var tail = (u.pathname.split("/").pop() || "").trim();
+				if (tail && tail.indexOf(".") > 0) {
+					return sanitizeFileStem(tail.replace(/\\.[^.]+$/, ""), "image") + "." + (tail.split(".").pop().toLowerCase() || mimeExt || "png");
+				}
+			} catch (e) { /* fall through */ }
+		}
+		var all = document.querySelectorAll(".content img, .qa-a img, .qa-modal-body img, .chat-body img");
+		var idx = 1;
+		for (var i = 0; i < all.length; i++) {
+			if (all[i] === imgEl) { idx = i + 1; break; }
+		}
+		var stem = sanitizeFileStem(imgEl.getAttribute("alt") || imgEl.getAttribute("title"), "image-" + idx);
+		return stem + "." + (mimeExt || "png");
+	}
+
+	function getSvgNaturalSize(svgEl) {
+		var vb = svgEl.viewBox && svgEl.viewBox.baseVal;
+		if (vb && vb.width > 0 && vb.height > 0) {
+			return { x: vb.x, y: vb.y, w: vb.width, h: vb.height, hasViewBox: true };
+		}
+		var w = parseFloat(svgEl.getAttribute("width") || "");
+		var h = parseFloat(svgEl.getAttribute("height") || "");
+		if (isFinite(w) && w > 0 && isFinite(h) && h > 0) {
+			return { x: 0, y: 0, w: w, h: h, hasViewBox: false };
+		}
+		var rect = svgEl.getBoundingClientRect();
+		return { x: 0, y: 0, w: Math.max(1, rect.width || 400), h: Math.max(1, rect.height || 300), hasViewBox: false };
+	}
+
+	function resolveMermaidBg(boxEl) {
+		var bg = boxEl ? getComputedStyle(boxEl).backgroundColor : "";
+		if (!bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)") {
+			bg = root.dataset.theme === "dark" ? "#161a22" : "#f6f8fa";
+		}
+		return bg;
+	}
+
+	function prepareMermaidSvg(svgEl, boxEl) {
+		if (!svgEl) return null;
+		var size = getSvgNaturalSize(svgEl);
+		var clone = svgEl.cloneNode(true);
+		clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+		clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+		if (!size.hasViewBox) clone.setAttribute("viewBox", "0 0 " + size.w + " " + size.h);
+		var w = Math.max(1, Math.ceil(size.w));
+		var h = Math.max(1, Math.ceil(size.h));
+		clone.setAttribute("width", String(w));
+		clone.setAttribute("height", String(h));
+		clone.style.maxWidth = "none";
+		clone.style.width = w + "px";
+		clone.style.height = h + "px";
+		var bg = resolveMermaidBg(boxEl);
+		var rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+		rect.setAttribute("x", String(size.x));
+		rect.setAttribute("y", String(size.y));
+		rect.setAttribute("width", String(size.w));
+		rect.setAttribute("height", String(size.h));
+		rect.setAttribute("fill", bg);
+		clone.insertBefore(rect, clone.firstChild);
+		var xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + new XMLSerializer().serializeToString(clone);
+		return { xml: xml, w: w, h: h, bg: bg };
+	}
+
+	function downloadMermaidSvg(svgEl, boxEl, fallback) {
+		var info = prepareMermaidSvg(svgEl, boxEl);
+		if (!info) { toast(T.mediaDownloadFailToast); return; }
+		var name = mermaidFilename(boxEl, "svg");
+		triggerBlobDownload(new Blob([info.xml], { type: "image/svg+xml;charset=utf-8" }), name);
+		toast(fallback ? T.mediaPngFallbackToast : T.mediaSavedToast.replace("{name}", name));
+	}
+
+	function downloadMermaidPng(svgEl, boxEl) {
+		var info = prepareMermaidSvg(svgEl, boxEl);
+		if (!info) { toast(T.mediaDownloadFailToast); return; }
+		var name = mermaidFilename(boxEl, "png");
+		var dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(info.xml);
+		var img = new Image();
+		img.onload = function () {
+			try {
+				var scaleFactor = Math.min(2, Math.max(1, Math.floor(4096 / Math.max(info.w, info.h, 1))));
+				var canvas = document.createElement("canvas");
+				canvas.width = Math.max(1, Math.round(info.w * scaleFactor));
+				canvas.height = Math.max(1, Math.round(info.h * scaleFactor));
+				var ctx = canvas.getContext("2d");
+				if (!ctx) throw new Error("no 2d context");
+				ctx.fillStyle = info.bg;
+				ctx.fillRect(0, 0, canvas.width, canvas.height);
+				ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+				canvas.toBlob(function (blob) {
+					if (!blob) { downloadMermaidSvg(svgEl, boxEl, true); return; }
+					triggerBlobDownload(blob, name);
+					toast(T.mediaSavedToast.replace("{name}", name));
+				}, "image/png");
+			} catch (err) {
+				downloadMermaidSvg(svgEl, boxEl, true);
+			}
+		};
+		img.onerror = function () { downloadMermaidSvg(svgEl, boxEl, true); };
+		img.src = dataUrl;
+	}
+
+	function downloadMediaImage(imgEl) {
+		if (!imgEl) return;
+		var src = imgEl.currentSrc || imgEl.getAttribute("src") || "";
+		if (!src) { toast(T.mediaDownloadFailToast); return; }
+		fetch(src, { credentials: "same-origin" }).then(function (res) {
+			if (markAuthFromResponse(res)) throw new Error("auth");
+			if (!res.ok) throw new Error("http " + res.status);
+			return res.blob();
+		}).then(function (blob) {
+			var name = imageFilename(imgEl, blob.type || "");
+			triggerBlobDownload(blob, name);
+			toast(T.mediaSavedToast.replace("{name}", name));
+		}).catch(function () {
+			if (src.slice(0, 5) === "http:" || src.slice(0, 6) === "https:") {
+				window.open(src, "_blank", "noopener,noreferrer");
+				toast(T.mediaCorsOpenToast);
+			} else {
+				toast(T.mediaDownloadFailToast);
+			}
+		});
+	}
+
+	function applyMediaZoom(nextScale) {
+		if (!mediaState || !mediaState.el || !mediaModalStage) return;
+		mediaState.scale = Math.min(5, Math.max(0.25, nextScale));
+		mediaState.el.style.width = Math.max(1, Math.round(mediaState.w * mediaState.scale)) + "px";
+		mediaState.el.style.height = Math.max(1, Math.round(mediaState.h * mediaState.scale)) + "px";
+		if (mediaZoomReset) mediaZoomReset.textContent = Math.round(mediaState.scale * 100) + "%";
+		var pannable = mediaModalStage.scrollWidth > mediaModalStage.clientWidth + 2 || mediaModalStage.scrollHeight > mediaModalStage.clientHeight + 2;
+		mediaModalStage.classList.toggle("is-pannable", pannable);
+	}
+
+	function openMediaModal(kind, sourceEl, boxEl) {
+		if (!mediaModal || !mediaModalCanvas || !mediaModalStage || !sourceEl) return;
+		mediaModalCanvas.innerHTML = "";
+		var el, baseW, baseH, title;
+		if (kind === "mermaid") {
+			var size = getSvgNaturalSize(sourceEl);
+			baseW = size.w;
+			baseH = size.h;
+			el = sourceEl.cloneNode(true);
+			if (!size.hasViewBox) el.setAttribute("viewBox", "0 0 " + baseW + " " + baseH);
+			el.removeAttribute("width");
+			el.removeAttribute("height");
+			el.style.maxWidth = "none";
+			title = T.mediaMermaidTitle || "Mermaid diagram";
+		} else {
+			if (!sourceEl.complete || sourceEl.naturalWidth <= 0) return;
+			baseW = sourceEl.naturalWidth;
+			baseH = sourceEl.naturalHeight;
+			el = document.createElement("img");
+			el.src = sourceEl.currentSrc || sourceEl.getAttribute("src") || "";
+			el.alt = sourceEl.getAttribute("alt") || "";
+			title = sourceEl.getAttribute("alt") || sourceEl.getAttribute("title") || T.mediaImageTitle || "Image";
+		}
+		mediaModal.setAttribute("data-media-kind", kind);
+		if (mediaModalTitle) mediaModalTitle.textContent = title;
+		if (mediaDlPrimary) {
+			var lbl = mediaDlPrimary.querySelector("span");
+			var key = kind === "mermaid" ? "mediaDownloadSvg" : "mediaDownload";
+			if (lbl) { lbl.setAttribute("data-i18n", key); lbl.textContent = T[key] || ""; }
+		}
+		if (mediaDlPng) mediaDlPng.hidden = kind !== "mermaid";
+		mediaModalCanvas.appendChild(el);
+		mediaModal.classList.add("show");
+		document.body.style.overflow = "hidden";
+		var availW = Math.max(200, mediaModalStage.clientWidth - 48);
+		var availH = Math.max(200, mediaModalStage.clientHeight - 48);
+		var maxAuto = kind === "mermaid" ? 2.5 : 1.5;
+		var fitScale = Math.max(0.25, Math.min(availW / baseW, availH / baseH, maxAuto));
+		mediaState = { kind: kind, sourceEl: sourceEl, boxEl: boxEl || null, el: el, w: baseW, h: baseH, scale: fitScale, fitScale: fitScale };
+		applyMediaZoom(fitScale);
+		mediaModalStage.scrollTop = 0;
+		mediaModalStage.scrollLeft = 0;
+	}
+
+	function closeMediaModal() {
+		if (!mediaModal) return;
+		mediaModal.classList.remove("show");
+		mediaModal.removeAttribute("data-media-kind");
+		if (mediaModalCanvas) mediaModalCanvas.innerHTML = "";
+		if (mediaModalStage) mediaModalStage.classList.remove("is-pannable", "is-panning");
+		mediaState = null;
+		if (!(qaModal && qaModal.classList.contains("show"))) {
+			document.body.style.overflow = "";
+		}
+	}
+
+	if (mediaModal) {
+		mediaModal.addEventListener("click", function (e) {
+			if (mediaDragged) { mediaDragged = false; return; }
+			if (e.target === mediaModal) closeMediaModal();
+		});
+		if (mediaModalClose) mediaModalClose.addEventListener("click", closeMediaModal);
+		if (mediaZoomOut) mediaZoomOut.addEventListener("click", function () { if (mediaState) applyMediaZoom(mediaState.scale / 1.25); });
+		if (mediaZoomIn) mediaZoomIn.addEventListener("click", function () { if (mediaState) applyMediaZoom(mediaState.scale * 1.25); });
+		if (mediaZoomReset) mediaZoomReset.addEventListener("click", function () { if (mediaState) applyMediaZoom(mediaState.fitScale); });
+		if (mediaDlPrimary) mediaDlPrimary.addEventListener("click", function () {
+			if (!mediaState) return;
+			if (mediaState.kind === "mermaid") downloadMermaidSvg(mediaState.sourceEl, mediaState.boxEl, false);
+			else downloadMediaImage(mediaState.sourceEl);
+		});
+		if (mediaDlPng) mediaDlPng.addEventListener("click", function () {
+			if (!mediaState || mediaState.kind !== "mermaid") return;
+			downloadMermaidPng(mediaState.sourceEl, mediaState.boxEl);
+		});
+		if (mediaModalCanvas) mediaModalCanvas.addEventListener("dblclick", function () {
+			if (!mediaState) return;
+			var zoomed = Math.abs(mediaState.scale - mediaState.fitScale) > 0.05;
+			applyMediaZoom(zoomed ? mediaState.fitScale : Math.min(4, Math.max(mediaState.fitScale * 1.8, 1)));
+		});
+		if (mediaModalStage) {
+			mediaModalStage.addEventListener("wheel", function (e) {
+				if (!mediaState || !(e.ctrlKey || e.metaKey)) return;
+				e.preventDefault();
+				applyMediaZoom(mediaState.scale * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
+			}, { passive: false });
+			var panOrigin = null;
+			mediaModalStage.addEventListener("mousedown", function (e) {
+				if (e.button !== 0 || !mediaModalStage.classList.contains("is-pannable")) return;
+				mediaDragged = false;
+				panOrigin = { x: e.clientX, y: e.clientY, left: mediaModalStage.scrollLeft, top: mediaModalStage.scrollTop };
+				mediaModalStage.classList.add("is-panning");
+				e.preventDefault();
+			});
+			window.addEventListener("mousemove", function (e) {
+				if (!panOrigin) return;
+				var dx = e.clientX - panOrigin.x;
+				var dy = e.clientY - panOrigin.y;
+				if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mediaDragged = true;
+				mediaModalStage.scrollLeft = panOrigin.left - dx;
+				mediaModalStage.scrollTop = panOrigin.top - dy;
+			});
+			window.addEventListener("mouseup", function () {
+				if (!panOrigin) return;
+				panOrigin = null;
+				mediaModalStage.classList.remove("is-panning");
+				setTimeout(function () { mediaDragged = false; }, 0);
+			});
+		}
+		document.addEventListener("keydown", function (e) {
+			if (!mediaModal.classList.contains("show")) return;
+			if (e.key === "Escape") {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				closeMediaModal();
+				return;
+			}
+			if (e.key === "+" || e.key === "=") { e.preventDefault(); if (mediaState) applyMediaZoom(mediaState.scale * 1.25); }
+			else if (e.key === "-" || e.key === "_") { e.preventDefault(); if (mediaState) applyMediaZoom(mediaState.scale / 1.25); }
+			else if (e.key === "0") { e.preventDefault(); if (mediaState) applyMediaZoom(mediaState.fitScale); }
+		});
+	}
+
+	document.addEventListener("click", function (e) {
+		var t = e.target;
+		if (!t || !t.closest) return;
+		var actBtn = t.closest(".media-action-btn");
+		if (actBtn) {
+			e.preventDefault();
+			e.stopPropagation();
+			var act = actBtn.getAttribute("data-media-act");
+			var mmdBox = actBtn.closest(".mermaid-rendered");
+			if (mmdBox) {
+				var svg = mmdBox.querySelector("svg");
+				if (!svg) return;
+				if (act === "download") downloadMermaidSvg(svg, mmdBox, false);
+				else if (act === "zoom") openMediaModal("mermaid", svg, mmdBox);
+				return;
+			}
+			var imgWrap = actBtn.closest(".media-img-wrap");
+			var wrappedImg = imgWrap ? imgWrap.querySelector("img") : null;
+			if (wrappedImg) {
+				if (act === "download") downloadMediaImage(wrappedImg);
+				else if (act === "zoom") openMediaModal("image", wrappedImg, null);
+			}
+			return;
+		}
+		if (t.closest("#mediaModal")) return;
+		var sel = window.getSelection ? window.getSelection() : null;
+		if (sel && !sel.isCollapsed && String(sel.toString()).trim()) return;
+		var mmd = t.closest(".mermaid-rendered");
+		if (mmd) {
+			var mmdSvg = mmd.querySelector("svg");
+			if (mmdSvg) openMediaModal("mermaid", mmdSvg, mmd);
+			return;
+		}
+		if (t.tagName === "IMG" && t.closest(".content, .qa-a, .qa-modal-body, .chat-body") && !t.closest("a[href]")) {
+			openMediaModal("image", t, null);
+		}
+	});
+
 	/* ---------- live updates ---------- */
 
 	var livePill = document.getElementById("livePill");
@@ -2876,6 +3484,7 @@ const PAGE_JS = `
 		buildToc(d.toc || []);
 		enhanceCode(content);
 		renderMermaidBlocks(content, true);
+		enhanceMedia(content);
 		// A finished batch may ride along with the update: adopt it silently and let the
 		// replay below relight the freshly rendered blocks. The toast belongs to the
 		// revision-done listener so a replayed frame never double-announces. A payload
@@ -3455,7 +4064,7 @@ const PAGE_JS = `
 		for (var i = 0; i < oldCopyButtons.length; i++) oldCopyButtons[i].parentNode.removeChild(oldCopyButtons[i]);
 		// Enhance first: syntax highlighting rebuilds unenhanced <code> DOM and
 		// would erase marks inserted before it. Header text is excluded above.
-		try { enhanceCode(qaModalBody); } catch (err) { /* copy buttons are a nice-to-have */ }
+		try { enhanceCode(qaModalBody); enhanceMedia(qaModalBody); } catch (err) { /* copy buttons are a nice-to-have */ }
 		markAnswerPrefix(qaModalBody, readLength);
 		qaModalBody.scrollTop = 0;
 		qaModal.classList.add("show");
@@ -4162,7 +4771,7 @@ const PAGE_JS = `
 	// Copy buttons, syntax highlighting and mermaid are scoped to this one turn, so
 	// neither the article body nor the qa rail is touched.
 	function enhanceChatTurn(turn) {
-		try { enhanceCode(turn); renderMermaidBlocks(turn, true); } catch (e) { /* enhancements are best-effort */ }
+		try { enhanceCode(turn); renderMermaidBlocks(turn, true); enhanceMedia(turn); } catch (e) { /* enhancements are best-effort */ }
 	}
 
 	// Reversed timeline: the newest message sits at the top of the list, right under
@@ -4412,7 +5021,7 @@ const PAGE_JS = `
 		/* 2) Strip scripts and online interactions (entries that would surely fail or be wrong offline) */
 		var scripts = clone.querySelectorAll("script");
 		for (var i = 0; i < scripts.length; i++) scripts[i].parentNode.removeChild(scripts[i]);
-		removeInClone(clone, ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "queueGroup", "revToast"]);
+		removeInClone(clone, ["exportBtn", "downloadBtn", "qaSelBtn", "revSelBtn", "qaSelBar", "askPanel", "langSeg", "qaModal", "mediaModal", "queueGroup", "revToast"]);
 		// The download/export group wrapper goes too: strip only its children and an
 		// empty bordered pill survives in the snapshot.
 		removeInClone(clone, ["docSeg"]);
@@ -4535,6 +5144,7 @@ const PAGE_JS = `
 	buildToc(DOC.toc || []);
 	enhanceCode(document);
 	renderMermaidBlocks(document, true);
+	enhanceMedia(document);
 	var bootQa = DOC.qa || [];
 	for (var bi = 0; bi < bootQa.length; bi++) {
 		// quiet = true: hydrating history on load must not yank the page down to the chat area.
@@ -4775,6 +5385,25 @@ ${bodyHtml}
 		</div>
 		<div class="qa-modal-quote" id="qaModalQuote"></div>
 		<div class="qa-modal-body" id="qaModalBody"></div>
+	</div>
+</div>
+
+<div class="media-modal" id="mediaModal">
+	<div class="media-modal-card" role="dialog" aria-modal="true" aria-labelledby="mediaModalTitle">
+		<div class="media-modal-head">
+			<span class="media-modal-title" id="mediaModalTitle"></span>
+			<div class="media-modal-tools">
+				<button type="button" class="media-modal-tool" id="mediaZoomOut" data-i18n-title="mediaZoomOut" data-i18n-aria="mediaZoomOut" title="${escapeHtml(t.mediaZoomOut)}" aria-label="${escapeHtml(t.mediaZoomOut)}">&#8722;</button>
+				<button type="button" class="media-modal-tool media-modal-zoom-val" id="mediaZoomReset" data-i18n-title="mediaZoomReset" data-i18n-aria="mediaZoomReset" title="${escapeHtml(t.mediaZoomReset)}" aria-label="${escapeHtml(t.mediaZoomReset)}">100%</button>
+				<button type="button" class="media-modal-tool" id="mediaZoomIn" data-i18n-title="mediaZoomIn" data-i18n-aria="mediaZoomIn" title="${escapeHtml(t.mediaZoomIn)}" aria-label="${escapeHtml(t.mediaZoomIn)}">+</button>
+				<button type="button" class="media-modal-dl" id="mediaDlPrimary" data-i18n-title="mediaDownloadSvg" data-i18n-aria="mediaDownloadSvg" title="${escapeHtml(t.mediaDownloadSvg)}" aria-label="${escapeHtml(t.mediaDownloadSvg)}">${icon("download")}<span data-i18n="mediaDownloadSvg">${escapeHtml(t.mediaDownloadSvg)}</span></button>
+				<button type="button" class="media-modal-dl" id="mediaDlPng" data-i18n-title="mediaDownloadPng" data-i18n-aria="mediaDownloadPng" title="${escapeHtml(t.mediaDownloadPng)}" aria-label="${escapeHtml(t.mediaDownloadPng)}" hidden>${icon("download")}<span data-i18n="mediaDownloadPng">${escapeHtml(t.mediaDownloadPng)}</span></button>
+			</div>
+			<button type="button" class="media-modal-close" id="mediaModalClose" aria-label="${escapeHtml(t.qaClose)}" title="${escapeHtml(t.qaClose)}" data-i18n-title="qaClose" data-i18n-aria="qaClose">&times;</button>
+		</div>
+		<div class="media-modal-stage" id="mediaModalStage">
+			<div class="media-modal-canvas" id="mediaModalCanvas"></div>
+		</div>
 	</div>
 </div>
 
