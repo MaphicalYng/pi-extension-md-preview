@@ -6,7 +6,7 @@ English | [简体中文](remote-access.zh-CN.md)
 >
 > 1. Agent-written Markdown is rendered into a web page on the remote server;
 > 2. You can open the preview link in your local browser;
-> 3. You can **select text and ask the Agent** in the page, or use the **chat area at the bottom of the page** for a multi-turn conversation.
+> 3. You can **select text and ask the Agent** in the page, or use the **document chat area** for a multi-turn conversation.
 >
 > This guide explains the two things around `/md-preview-host` — **where the service listens** and **which host the URL uses** — and gives a remote walkthrough you can follow step by step.
 >
@@ -20,7 +20,7 @@ English | [简体中文](remote-access.zh-CN.md)
 | Make links / the auto-opened browser point at the right IP | Persist with `/md-preview-host <ip or hostname>`; or per call: `/md-preview <file> --host <ip>` |
 | View remotely without exposing a port | Keep the default `127.0.0.1` bind and forward a local port with `ssh -L` |
 | Pin the access token | Set `MD_PREVIEW_TOKEN=<long random string>` before starting Pi or OMP |
-| Use selection Q&A / bottom chat remotely | No extra setup: both share the preview URL, port and token; just keep the Pi / OMP session running |
+| Use selection Q&A / document chat remotely | No extra setup: both share the preview URL, port and token; just keep the Pi / OMP session running |
 
 The two most common traps:
 
@@ -236,7 +236,7 @@ Markdown preview is ready: **Q3 Research Report**
 
 - The preview page loads normally; TOC navigation, code highlighting, theme switching and so on all run in your local browser.
 - **Selection Q&A**: select any paragraph → click the floating "✦ Ask" button → type a question and press Enter. The page first shows a pending reply card; the remote Pi / OMP session receives the injected message, the agent reads the relevant files and calls `md_preview_reply`, and the reply card appears beside the document in real time with the quoted text highlighted in orange.
-- **Bottom chat**: scroll to the "Chat with the Agent" area at the end of the document and type a question about the whole document (no selection needed). The message is injected into the remote session together with a summary of recent chat turns; the agent's reply appears as an "Agent" message in the chat area (newest first).
+- **Document chat**: open the "Chat with the Agent" area and type a question about the whole document (no selection needed). The message is injected into the remote session together with a summary of recent chat turns; the agent's reply appears as an "Agent" message in the chat area (newest nearest the input box).
 - Both paths use the **same URL, port, and token** as the preview; no extra port, command, or WebSocket is needed.
 - The initial UI language follows the `ui_lang` passed by the agent to `md_preview` (the `/md-preview` command uses `MD_PREVIEW_LANG` > `en`); readers can switch between 中 / EN from the top-right corner at any time.
 
@@ -314,7 +314,7 @@ When you need a stable domain or HTTPS, put a reverse proxy such as nginx or Cad
 - [ ] The URL host is reachable from the browser and the port is reachable locally;
 - [ ] The page opens without a `401` (token intact);
 - [ ] Selecting text and asking a question returns an agent reply card;
-- [ ] Sending a message in the bottom chat area returns an agent reply;
+- [ ] Sending a message in the document chat area returns an agent reply;
 - [ ] Close the tab and reopen quickly (within the ~8 second window); Q&A cards are still there (the server is alive);
 - [ ] Preview another document and confirm the new port / URL is still reachable.
 
@@ -328,7 +328,7 @@ sequenceDiagram
     B->>S: Open preview URL (?token=…)
     S-->>B: Document page + SSE stream
     B->>S: Selection question POST /doc/{id}/ask
-    B->>S: or bottom chat POST /doc/{id}/chat
+    B->>S: or document chat POST /doc/{id}/chat
     S-->>A: sendUserMessage (deliverAs: followUp by default; steer optional)
     A->>A: Read repository files and answer
     A->>S: md_preview_reply
@@ -337,11 +337,11 @@ sequenceDiagram
 
 ### 4.1 Two entry points
 
-| Item | Selection Q&A | Bottom chat |
+| Item | Selection Q&A | Document chat |
 | --- | --- | --- |
-| Trigger | Select body text → floating "✦ Ask" | Type directly in the chat box at the end of the document |
+| Trigger | Select body text → floating "✦ Ask" | Type directly in the document chat box |
 | Injected content | Quoted text + question | Whole-document message + recent 5 chat turns |
-| Reply display | Card beside the document (quote / reply / time), quoted text highlighted in orange | "Agent" message in the chat area (newest first) |
+| Reply display | Card beside the document (quote / reply / time), quoted text highlighted in orange | "Agent" message in the chat area (newest nearest the input box) |
 | Best for | Follow-up on one passage | Whole-document questions / multi-turn discussion |
 
 ### 4.2 Prerequisites for remote use
@@ -354,10 +354,10 @@ sequenceDiagram
 
 ### 4.3 Behavior details and limits
 
-- Selection Q&A and bottom chat have separate caps: **50 selection questions / 100 bottom-chat messages per document**; older entries are evicted first.
-- Bottom-chat injection carries only a **recent 5-turn** history summary (each excerpt at most ~300 characters, code blocks collapsed and counted); older records do not enter the context.
+- Selection Q&A and document chat have separate caps: **50 selection questions / 100 document-chat messages per document**; older entries are evicted first.
+- Document-chat injection carries only a **recent 5-turn** history summary (each excerpt at most ~300 characters, code blocks collapsed and counted); older records do not enter the context.
 - Unanswered entries show a pending state; when exporting an HTML snapshot, unanswered entries are statically annotated as "still unanswered at export time".
-- On narrow screens (< 1080px) the left rail holding selection reply cards is hidden and only the orange highlight remains; bottom chat is unaffected.
+- On narrow screens (< 1080px) the left rail holding selection reply cards is hidden and only the orange highlight remains; document chat is unaffected.
 - Q&A data exists only in the preview server's memory; it is cleared when the server exits, and old Q&A is not restored when a document is previewed again.
 
 ## 5. Security checklist
