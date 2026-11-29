@@ -175,6 +175,8 @@ const PAGE_CSS = `
 	--shadow-1: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
 	--shadow-2: 0 8px 24px rgba(16, 24, 40, 0.10);
 	--topbar-bg: rgba(251, 251, 253, 0.82);
+	--scroll-thumb: rgba(16, 24, 40, 0.20);
+	--scroll-thumb-hover: rgba(16, 24, 40, 0.36);
 }
 
 :root[data-theme="dark"] {
@@ -198,6 +200,8 @@ const PAGE_CSS = `
 	--shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
 	--shadow-2: 0 8px 28px rgba(0, 0, 0, 0.45);
 	--topbar-bg: rgba(14, 17, 22, 0.82);
+	--scroll-thumb: rgba(229, 233, 240, 0.18);
+	--scroll-thumb-hover: rgba(229, 233, 240, 0.34);
 }
 
 /* ---------- reading background (data-bg, pure white by default) ----------
@@ -293,7 +297,40 @@ html {
 	/* iOS paints a grey flash over any tapped control unless opted out; the :active rules
 	   below are the real feedback, and unlike :hover they survive on a touch device. */
 	-webkit-tap-highlight-color: transparent;
+	/* Both are inherited, so this one declaration covers every scroller in the page. */
+	scrollbar-width: thin;
+	scrollbar-color: var(--scroll-thumb) transparent;
 }
+
+/* ---------- scrollbars ---------- */
+
+/* One idiom for the page, the drawer's timeline, the table of contents and a wide code block:
+   no track, a hairline thumb that stays quiet until the pointer reaches for it.
+
+   The drawer scrolls inside a page that also scrolls, and the default scrollbars draw two
+   track-coloured columns a few pixels apart at the same right edge - which reads as a stack of
+   bars rather than a hierarchy of surfaces. Dropping the track leaves only the thumb, and two
+   hairlines 25px apart read as two scroll positions instead of one ugly frame. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner { background: transparent; }
+/* Chromium shipped scrollbar-width without inheritance, so the containers that actually scroll
+   restate it; Firefox inherits it from html and ignores the repetition. */
+.chat-list,
+.toc,
+.settings-panel,
+.qa-panel,
+.qa-modal-body,
+.code-block pre { scrollbar-width: thin; }
+/* Inset by a transparent border: the visible thumb is 4px and floats inside the gutter instead
+   of filling it. */
+::-webkit-scrollbar-thumb {
+	background: var(--scroll-thumb);
+	border: 3px solid transparent;
+	border-radius: 999px;
+	background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
 
 /* Touch behaviour, declared once instead of per component. manipulation drops the
    double-tap-zoom wait on anything a finger aims at; user-select:none stops a long press
@@ -1028,8 +1065,7 @@ html[data-export] .chat-list { overflow: visible; }
 	overflow-x: auto;
 	tab-size: 4;
 }
-.code-block pre::-webkit-scrollbar { height: 8px; }
-.code-block pre::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+/* The horizontal bar is the shared idiom declared at the top of the stylesheet. */
 
 /* syntax tokens */
 .tok-c { color: var(--text-3); font-style: italic; }
@@ -1297,23 +1333,11 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 	max-height: calc(100vh - var(--topbar-h) - 64px);  /* border-box: padding is inside, nothing clips */
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	scrollbar-width: thin;                       /* Firefox */
-	scrollbar-color: var(--border) transparent;
 	font-size: 0.82rem;
 	/* Two columns read as one block when they start together; 60ms of delay turns the nav
 	   into the follow-through of the article instead of a simultaneous fade. */
 	animation: rise 0.5s var(--ease) 60ms both;
 }
-/* WebKit: hairline thumb inset by a transparent border so it floats inside the rounded card */
-.toc::-webkit-scrollbar { width: 8px; }
-.toc::-webkit-scrollbar-track { background: transparent; }
-.toc::-webkit-scrollbar-thumb {
-	background: var(--border);
-	border: 2px solid transparent;
-	background-clip: content-box;
-	border-radius: 999px;
-}
-.toc::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: content-box; }
 .toc.hidden { display: none; }
 .toc-title {
 	font-size: 0.72rem;
@@ -1924,6 +1948,13 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		/* The timeline's scrollbar belongs against the panel edge, with the panel's own padding
+		   between it and the text. Left alone the gutter is carved out of the content column, so
+		   the thumb sits on the last character of every line. Pulling the scroller 10px into the
+		   padding and handing the same 10px back as its own padding moves the bar out without
+		   narrowing a single turn card. */
+		margin-right: -10px;
+		padding-right: 10px;
 		flex-direction: column-reverse;
 	}
 	/* Reversed flow puts the newest turn (DOM head) at the bottom, where the composer's own
