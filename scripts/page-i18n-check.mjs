@@ -131,7 +131,7 @@ const base = {
 	toc: [],
 	updateUrl: "/__md_preview/updates",
 	closeUrl: "/__md_preview/close",
-	version: "2026-01-01 · abc1234",
+	version: "v0.6.0 2026-01-01 abc1234",
 };
 const en = renderPage({ ...base, lang: undefined });
 const zh = renderPage({ ...base, lang: "zh" });
@@ -144,8 +144,12 @@ check(en.includes('title="Follow system"'), 'en render must contain title="Follo
 check(zh.includes('title="跟随系统"'), 'zh render must contain title="跟随系统"');
 check(en.includes(">Contents<"), "en render must contain Contents");
 check(zh.includes(">目录<"), "zh render must contain 目录");
-check(en.includes(">Version "), "en render must contain the Version prefix");
-check(zh.includes(">版本 "), "zh render must contain the 版本 prefix");
+/* The build stamp lives at the bottom of the settings panel (version + date + commit),
+   not in the page footer, so it is available without leaving the document. */
+for (const [label, html] of [["en", en], ["zh", zh]]) {
+	check(html.includes('<div class="settings-version" id="settingsVersion">' + base.version + "</div>"), label + " render must stamp the build at the settings panel bottom");
+	check(!html.includes(">Version ") && !html.includes(">版本 "), label + " footer must no longer repeat the version prefix");
+}
 check(zhCN.includes('<html lang="zh-CN" data-lang-hint="zh"'), 'lang "zh-CN" must normalize to zh');
 check(fr.includes('<html lang="en" data-lang-hint="en"'), 'unknown lang "fr" must fall back to en');
 

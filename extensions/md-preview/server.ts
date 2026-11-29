@@ -265,10 +265,11 @@ function findExtensionRoot(startDir: string): string | null {
 let cachedVersion: string | null | undefined;
 
 /**
- * Footer version: commit date + short commit id (e.g. 2026-10-13 · 9311172).
- * On the first render a single git process is spawned (without a shell) in the
- * extension root; a dirty worktree appends -dirty. Returns null when git or the
- * repository is unavailable, in which case the page shows no footer.
+ * Version stamp: package version + commit date + short commit id
+ * (e.g. v0.6.0 2026-10-13 9311172). On the first render a single git process is
+ * spawned (without a shell) in the extension root; a dirty worktree appends -dirty.
+ * Returns null when git or the repository is unavailable, in which case the page
+ * shows no stamp.
  */
 function resolveVersion(): string | null {
 	if (cachedVersion !== undefined) return cachedVersion;
@@ -277,6 +278,13 @@ function resolveVersion(): string | null {
 		const here = typeof __dirname === "string" ? __dirname : process.cwd();
 		const rootDir = findExtensionRoot(here);
 		if (!rootDir) return cachedVersion;
+		let pkgVersion = "";
+		try {
+			const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8")) as { version?: unknown };
+			if (typeof pkg.version === "string") pkgVersion = pkg.version.trim();
+		} catch {
+			/* no readable package.json: the stamp degrades to date + commit */
+		}
 		const log = execFileSync("git", ["log", "-1", "--format=%h %cs"], {
 			cwd: rootDir,
 			encoding: "utf8",
@@ -297,7 +305,7 @@ function resolveVersion(): string | null {
 		} catch {
 			/* ignore dirty-check failure */
 		}
-		cachedVersion = `${date} · ${hash}${dirty}`;
+		cachedVersion = `${pkgVersion ? `v${pkgVersion} ` : ""}${date} ${hash}${dirty}`;
 	} catch {
 		/* no git, or not inside a repository: no version shown */
 	}

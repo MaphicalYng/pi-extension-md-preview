@@ -82,7 +82,7 @@ export interface PageOptions {
 	mermaidUrl?: string;
 	/** Existing Q&A entries embedded at render time so cards survive reloads. */
 	qa?: PageQaEntry[];
-	/** Footer version stamp (e.g. 2026-10-13 · 9311172); omitted = no version in the footer. */
+	/** Version stamp (e.g. v0.6.0 2026-10-13 9311172); omitted = nothing shown in settings. */
 	version?: string | null;
 	/**
 	 * UI language chosen by the server (contract values: "en" | "zh").
@@ -588,6 +588,21 @@ body {
 }
 /* display: grid above would beat the UA [hidden] rule, so state the hiding explicitly. */
 .settings-panel[hidden] { display: none; }
+/* The panel ends on something factual: the build the page was rendered by, one hairline
+   below the last toggle, quiet enough not to compete with the controls above it. */
+.settings-version {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--border-soft);
+	color: var(--text-3);
+	font-size: 0.72rem;
+	line-height: 1.4;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.settings-version[hidden] { display: none; }
 /* Opened from the keyboard: the user is already mid-action, so it just appears. */
 .settings-panel[data-instant] { animation: none; }
 .settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
@@ -5447,6 +5462,7 @@ ${THEME_BOOT}
 						<button type="button" data-lang-set="zh" title="${escapeHtml(t.langZh)}" aria-label="${escapeHtml(t.langZh)}" data-i18n-title="langZh" data-i18n-aria="langZh">${escapeHtml(t.langZh)}</button>
 					</div>
 				</div>
+				<div class="settings-version" id="settingsVersion"${version ? "" : " hidden"}>${escapeHtml(version ?? "")}</div>
 			</div>
 		</div>
 	</div>
@@ -5461,7 +5477,6 @@ ${bodyHtml}
 		<footer class="doc-foot">
 			<span>pi &middot; md-preview</span>
 			<span>&middot;</span>
-			${version ? `<span><span data-i18n="versionPrefix">${escapeHtml(t.versionPrefix)}</span>${escapeHtml(version)}</span><span>&middot;</span>` : ""}
 			<span data-i18n="footerNote">${escapeHtml(t.footerNote)}</span>
 		</footer>
 	</main>
