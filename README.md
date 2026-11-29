@@ -52,7 +52,7 @@ The package is published on npm as [`pi-md-preview`](https://www.npmjs.com/packa
 **Pi**:
 
 ```bash
-pi install npm:pi-md-preview@0.5.0
+pi install npm:pi-md-preview@0.6.0
 ```
 
 Restart your Pi session after installing. To try it for one invocation without installing:
@@ -64,7 +64,7 @@ pi -e npm:pi-md-preview
 **OMP** (the same package and the same TypeScript source):
 
 ```bash
-omp install npm:pi-md-preview@0.5.0
+omp install npm:pi-md-preview@0.6.0
 ```
 
 Restart your OMP session after installing. To try it for one invocation without installing, pass a path — OMP's `-e` does not take npm specs:
@@ -203,6 +203,7 @@ scripts/
 ├── check.mjs             # npm run check: link host type definitions and run strict TypeScript checks
 ├── i18n-check.mjs        # language-priority / openDocument contract / SSE lang assertions
 ├── page-i18n-check.mjs   # string-table alignment, copy safety, bilingual render assertions
+├── omp-smoke.mjs         # npm run smoke:omp: OMP host loading + tool-contract smoke
 └── demo.mjs              # npm run demo: standalone render demo / --smoke headless test
 ```
 
@@ -336,6 +337,7 @@ The tool re-renders the document, pushes the new HTML to every open tab, then br
 npm install                 # install type-checking dependencies
 npm run check               # strict TypeScript check (run after every change)
 npm run check:i18n          # bilingual string-table + language-channel assertions
+npm run smoke:omp           # OMP host loading + tool-contract smoke
 npm run demo -- --smoke     # end-to-end smoke: render + server + SSE
 ```
 

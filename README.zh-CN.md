@@ -52,7 +52,7 @@
 **Pi**：
 
 ```bash
-pi install npm:pi-md-preview@0.5.0
+pi install npm:pi-md-preview@0.6.0
 ```
 
 安装后重启 Pi 会话即可。只想临时试用一次、不写入 settings：
@@ -64,7 +64,7 @@ pi -e npm:pi-md-preview
 **OMP**（同一个包、同一份 TypeScript 源码）：
 
 ```bash
-omp install npm:pi-md-preview@0.5.0
+omp install npm:pi-md-preview@0.6.0
 ```
 
 安装后重启 OMP 会话即可。只想临时试用一次、不安装，直接传路径（OMP 的 `-e` 不接受 npm 规格）：
@@ -203,6 +203,7 @@ scripts/
 ├── check.mjs             # npm run check：链接宿主类型定义并做严格 TypeScript 检查
 ├── i18n-check.mjs        # 语言优先级 / openDocument 契约 / SSE lang 断言
 ├── page-i18n-check.mjs   # 文案表对齐、文案安全、双语渲染断言
+├── omp-smoke.mjs         # npm run smoke:omp：OMP 宿主加载与工具契约冒烟
 └── demo.mjs              # npm run demo：独立渲染演示 / --smoke 冒烟测试
 ```
 
@@ -335,6 +336,7 @@ MD_PREVIEW_BIND=0.0.0.0 pi
 npm install                 # 安装类型检查依赖
 npm run check               # 严格 TypeScript 检查（推荐每次改动后运行）
 npm run check:i18n          # 双语文案表 + 语言通道断言
+npm run smoke:omp           # OMP 宿主加载与工具契约冒烟
 npm run demo -- --smoke     # 端到端冒烟：渲染 + 服务 + SSE
 ```
 

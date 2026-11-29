@@ -85,7 +85,8 @@ try {
 		}
 	});
 
-	await waitFor((e) => e.type === "ready", 10_000, "OMP ready");
+	// Cold-start model discovery fallback can take just over 10s on current OMP.
+	await waitFor((e) => e.type === "ready", 30_000, "OMP ready");
 	send({ type: "get_state" });
 	send({ type: "prompt", message: "/md-preview examples/feature-showcase.md" });
 
@@ -126,7 +127,7 @@ try {
 		body: JSON.stringify({ quote: "smoke", question: "Does an idle page question start the agent?" }),
 	});
 	if (ask.status !== 200) failures.push(`ask route: HTTP ${ask.status} ${await ask.text()}`);
-	await waitFor((e) => e.type === "agent_start", 8_000, "agent_start after idle ask");
+	await waitFor((e) => e.type === "agent_start", 30_000, "agent_start after idle ask");
 	send({ type: "abort" });
 
 	// Shutdown closes the preview port.

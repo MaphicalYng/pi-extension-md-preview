@@ -85,13 +85,13 @@ Shell:
 
 ```bash
 # Install from npm, then restart your Pi session
-pi install npm:pi-md-preview@0.5.0
+pi install npm:pi-md-preview@0.6.0
 
 # Try it once without installing
 pi -e npm:pi-md-preview
 
 # OMP:
-omp install npm:pi-md-preview@0.5.0
+omp install npm:pi-md-preview@0.6.0
 omp -e ./pi-extension-md-preview
 ```
 
