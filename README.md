@@ -184,7 +184,7 @@ Agent writes .md ──► md_preview tool ──► local preview server (127.0
 - Ask about selection: select any body text and click the floating "Ask" button; once the agent replies, a card appears beside the document with the quote, answer and timestamp, and the quoted text is highlighted in orange. The full-text modal for a long reply highlights the portion already shown in its clamped card for 3 s before fading out.
 - Stash queue: the toolbar's **Ask** / **Revise** buttons carry a count badge for stashed items (hidden at zero, disabled while a send is in flight); one click flushes that whole queue in a single request, and a failed send keeps every entry and its badge.
 - Revision wash: when a revision batch is marked done, each matching passage gets a color block that holds for ~2 s and fades out by ~3 s; a reload inside that window replays it on the original schedule.
-- Footer version stamp: commit date + short commit id (from git; `-dirty` appended when the working tree has uncommitted changes; hidden when git is unavailable).
+- Settings version stamp: the settings popover's last row shows the package version, commit date and short commit id (from git; `-dirty` appended when the working tree has uncommitted changes; hidden when git is unavailable).
 - Reading details: `scroll-margin-top` keeps anchor jumps clear of the sticky toolbar; narrow screens adapt (TOC collapses, tables scroll horizontally).
 
 ## Project structure
@@ -316,7 +316,7 @@ The tool re-renders the document, pushes the new HTML to every open tab, then br
 - The token travels in the URL, so it can appear in browser history and terminal transcripts — that is the deliberate trade-off of a share-the-link design. Pin it with `MD_PREVIEW_TOKEN` when you need a stable, known link; `--host` only changes the host of the opened/shared URL and never relaxes authentication.
 - The mermaid runtime is served same-origin by the preview server (`/mermaid.mjs`), so diagram rendering produces no external requests either.
 - Static assets and link resolution are validated to stay inside (session cwd ∪ previewed document directories); unknown file types return 404, and dangerous types like `text/html` are force-served as `text/plain`.
-- The extension never invokes a shell: opening the browser uses `spawn` (`open` / `xdg-open` / `cmd start`) with immediate `unref`, degrading gracefully to "open the URL manually"; the footer version stamp spawns `git` once per process against the extension root (no shell, cached), silently degrading to hidden on failure.
+- The extension never invokes a shell: opening the browser uses `spawn` (`open` / `xdg-open` / `cmd start`) with immediate `unref`, degrading gracefully to "open the URL manually"; the settings version stamp spawns `git` once per process against the extension root (no shell, cached), silently degrading to hidden on failure.
 - Exported HTML snapshots keep the workspace badge but drop the absolute path inside it: the `title`, `aria-label` and `data-cwd` attributes are cleared, leaving the directory name. Local paths inside the document body follow the existing rendering rules.
 - The port is random (`listen(0)`); tab-close detection uses both `sendBeacon` and SSE disconnect, and server shutdown is idempotent.
 
