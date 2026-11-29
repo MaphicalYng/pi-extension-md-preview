@@ -1512,7 +1512,13 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 .qa-modal-body { overflow: auto; padding: 12px 16px 16px; line-height: var(--line-height); }
 .qa-modal-body > :first-child { margin-top: 0.2em; }
 .qa-modal-body > :last-child { margin-bottom: 0.2em; }
-.qa-modal-body mark.qa-read { background: var(--mark-bg); color: inherit; border-radius: 2px; }
+.qa-modal-body mark.qa-read {
+	background: var(--mark-bg);
+	color: inherit;
+	border-radius: 2px;
+	transition: background-color 0.8s var(--ease);
+}
+.qa-modal-body.qa-read-fade mark.qa-read { background: transparent; }
 .qa-wait { color: var(--text-3); display: flex; align-items: center; gap: 7px; padding: 4px 0; }
 .qa-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: qaPulse 1.2s ease-in-out infinite; }
 @keyframes qaPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
@@ -3950,6 +3956,27 @@ const PAGE_JS = `
 	var qaModal = document.getElementById("qaModal");
 	var qaModalQuote = document.getElementById("qaModalQuote");
 	var qaModalBody = document.getElementById("qaModalBody");
+	var QA_READ_HOLD = 3000;
+	var QA_READ_FADE = 800;
+	var qaReadTimers = [];
+
+	function clearQaReadTimers() {
+		for (var i = 0; i < qaReadTimers.length; i++) clearTimeout(qaReadTimers[i]);
+		qaReadTimers = [];
+	}
+
+	function unwrapQaReadMarks(rootEl) {
+		if (!rootEl) return;
+		var marks = rootEl.querySelectorAll("mark.qa-read");
+		for (var i = 0; i < marks.length; i++) {
+			var mark = marks[i];
+			var parent = mark.parentNode;
+			if (!parent) continue;
+			while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+			parent.removeChild(mark);
+			if (parent.normalize) parent.normalize();
+		}
+	}
 
 	// Code headers are controls, not reply text. Excluding them keeps the same
 	// content offset before and after enhanceCode adds labels/copy buttons.
@@ -4046,6 +4073,8 @@ const PAGE_JS = `
 	function openQaModal(id, answerEl) {
 		var entry = qaState[id];
 		if (!entry || !entry.answerHtml || !qaModal) return;
+		clearQaReadTimers();
+		qaModalBody.classList.remove("qa-read-fade");
 		var readLength = answerEl ? visibleAnswerPrefix(answerEl) : 0;
 		// Clone the measured DOM, not just its character count: code enhancement may
 		// already have added buttons/spans to the card, and cloneNode keeps the same
@@ -4069,10 +4098,21 @@ const PAGE_JS = `
 		qaModalBody.scrollTop = 0;
 		qaModal.classList.add("show");
 		document.body.style.overflow = "hidden";
+		if (qaModalBody.querySelector("mark.qa-read")) {
+			qaReadTimers.push(setTimeout(function () {
+				qaModalBody.classList.add("qa-read-fade");
+			}, QA_READ_HOLD));
+			qaReadTimers.push(setTimeout(function () {
+				unwrapQaReadMarks(qaModalBody);
+				qaModalBody.classList.remove("qa-read-fade");
+			}, QA_READ_HOLD + QA_READ_FADE));
+		}
 	}
 
 	function closeQaModal() {
 		if (!qaModal) return;
+		clearQaReadTimers();
+		if (qaModalBody) qaModalBody.classList.remove("qa-read-fade");
 		qaModal.classList.remove("show");
 		document.body.style.overflow = "";
 	}

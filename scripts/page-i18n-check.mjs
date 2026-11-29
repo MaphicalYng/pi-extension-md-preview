@@ -340,6 +340,16 @@ check(/removeAllRanges\(\)/.test(closePanelBody) && /pendingRange = null;/.test(
 check(STRINGS.en.reviseDone.indexOf("document has been updated") >= 0, "STRINGS.en.reviseDone text was not updated");
 check(STRINGS.zh.reviseDone.indexOf("文档已更新") >= 0, "STRINGS.zh.reviseDone text was not updated");
 
+/* 5e. Full-reply modal read-prefix highlight fades out after 3 s and unwraps. */
+check(pageSrc.includes(".qa-modal-body.qa-read-fade mark.qa-read { background: transparent; }"), "CSS missing .qa-read-fade transparent rule");
+check(/\.qa-modal-body mark\.qa-read\s*\{[\s\S]*?transition:\s*background-color\s+0\.8s\s+var\(--ease\)/.test(pageSrc), "CSS missing transition on mark.qa-read");
+check(pageSrc.includes("var QA_READ_HOLD = 3000;") && pageSrc.includes("var QA_READ_FADE = 800;"), "QA_READ_HOLD / QA_READ_FADE timing constants missing");
+const openModalBody = (pageSrc.match(/function openQaModal\(id, answerEl\) \{([\s\S]*?)\n\t\}/) || [null, ""])[1];
+const closeModalBody = (pageSrc.match(/function closeQaModal\(\) \{([\s\S]*?)\n\t\}/) || [null, ""])[1];
+check(openModalBody.length > 0 && closeModalBody.length > 0, "could not extract openQaModal / closeQaModal");
+check(/clearQaReadTimers\(\)/.test(openModalBody) && /clearQaReadTimers\(\)/.test(closeModalBody), "openQaModal and closeQaModal must clear pending qa-read timers");
+check(/qaModalBody\.classList\.add\("qa-read-fade"\)/.test(openModalBody) && /unwrapQaReadMarks\(qaModalBody\)/.test(openModalBody), "openQaModal must fade and unwrap qa-read marks");
+
 /* 5f. Media zoom & download (mermaid + images). */
 check(pageSrc.includes('id="mediaModal"'), "render is missing #mediaModal");
 check(pageSrc.includes('id="mediaModalStage"'), "render is missing #mediaModalStage");
