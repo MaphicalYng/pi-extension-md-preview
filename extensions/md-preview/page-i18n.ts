@@ -156,6 +156,7 @@ export interface PageStrings {
 	chatTitle: string;
 	chatEmpty: string;
 	chatPlaceholder: string;
+	chatHint: string;
 	chatSend: string;
 	chatYouLabel: string;
 	chatAgentLabel: string;
@@ -306,7 +307,8 @@ export const STRINGS: Record<Lang, PageStrings> = {
 
 		chatTitle: "Chat with the Agent",
 		chatEmpty: "No messages yet — ask the Agent anything about this document.",
-		chatPlaceholder: "Message the Agent… (Enter to send, Shift+Enter for a new line)",
+		chatPlaceholder: "Message the Agent…",
+		chatHint: "Enter to send · Shift+Enter for a new line",
 		chatSend: "Send",
 		chatYouLabel: "You",
 		chatAgentLabel: "Agent",
@@ -450,7 +452,8 @@ export const STRINGS: Record<Lang, PageStrings> = {
 
 		chatTitle: "与 Agent 对话",
 		chatEmpty: "还没有消息，直接向 Agent 提问吧",
-		chatPlaceholder: "向 Agent 发送消息…（Enter 发送，Shift+Enter 换行）",
+		chatPlaceholder: "向 Agent 发送消息…",
+		chatHint: "Enter 发送 · Shift+Enter 换行",
 		chatSend: "发送",
 		chatYouLabel: "你",
 		chatAgentLabel: "Agent",

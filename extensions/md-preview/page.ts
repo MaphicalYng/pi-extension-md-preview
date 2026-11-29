@@ -368,10 +368,12 @@ body {
 	background: var(--topbar-bg);
 	backdrop-filter: blur(14px) saturate(1.4);
 	-webkit-backdrop-filter: blur(14px) saturate(1.4);
-	border-bottom: 1px solid transparent;
-	transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), background-color 0.25s var(--ease);
+	/* The hairline belongs to the bar, not to the scroll state: it is drawn at rest so the
+	   title strip always has an edge over the page. Scrolling only adds elevation. */
+	border-bottom: 1px solid var(--border);
+	transition: box-shadow 0.25s var(--ease), background-color 0.25s var(--ease);
 }
-.topbar.scrolled { border-bottom-color: var(--border); box-shadow: var(--shadow-1); }
+.topbar.scrolled { box-shadow: var(--shadow-1); }
 
 .topbar-inner {
 	width: 100%;
@@ -1730,18 +1732,47 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 
 /* ---------- document chat (global agent conversation) ---------- */
 
+/* Drawer surface: no radius, no top edge (at ≥1800px the panel sits flush under the top
+   bar, whose own border already draws that line), one hairline under the title and one
+   above the composer, and the composer pinned to the bottom edge. */
 .chat {
 	grid-column: 1;
 	margin-top: 0;
+	--chat-px: 18px;
+	display: flex;
+	flex-direction: column;
 	border: 1px solid var(--border);
-	border-radius: 8px;
+	border-top: 0;
 	background: var(--bg-elev);
-	padding: 16px 18px;
+	padding: 16px var(--chat-px);
 }
-.chat-head { margin-bottom: 12px; }
+/* Both bands carry a hairline edge to edge, so they cancel the panel inset and hand the
+   same amount back as their own horizontal padding. */
+.chat-head {
+	order: 1;
+	margin: 0 calc(var(--chat-px) * -1);
+	padding: 0 var(--chat-px) 12px;
+	border-bottom: 1px solid var(--border);
+}
 .chat-title { font-weight: 650; font-size: 0.95rem; }
-.chat-list { display: flex; flex-direction: column; gap: 20px; }
-.chat-empty { color: var(--text-3); font-size: 0.86rem; text-align: center; padding: 14px 8px; }
+.chat-list { order: 2; display: flex; flex-direction: column; gap: 20px; padding-top: 16px; }
+/* Empty state carries the panel on its own: icon + one line, centred in the space left. */
+.chat-empty {
+	margin: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 24px 8px;
+	color: var(--text-3);
+	font-size: 0.86rem;
+	text-align: center;
+}
+/* The empty state is hidden with the [hidden] attribute once a turn exists, and the UA
+   rule for that is outranked by any author display - so restate the intent here. */
+.chat-empty[hidden] { display: none; }
+.chat-empty-icon { display: inline-flex; opacity: 0.45; }
+.chat-empty-icon svg { width: 22px; height: 22px; }
 /* Reversed timeline: the list reads newest first, every turn keeps its own anchor. */
 .chat-turn {
 	display: flex;
@@ -1796,26 +1827,41 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 .chat-body .heading-anchor { display: none; }
 /* block:"start" scrolls this area's top edge into view; keep it clear of the sticky topbar. */
 .chat { scroll-margin-top: calc(var(--topbar-h) + 16px); }
-.chat-input { margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-end; }
+/* Composer: two rows — field + Send, then the shortcut hint. The field is borderless; the
+   band's top hairline is the only edge, and it turns accent while the field has focus. */
+.chat-input {
+	order: 3;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px 8px;
+	align-items: end;
+	margin: 16px calc(var(--chat-px) * -1) 0;
+	padding: 12px var(--chat-px) 0;
+	border-top: 1px solid var(--border);
+}
+.chat-input:focus-within { border-top-color: var(--accent); }
 .chat-input textarea {
-	flex: 1;
-	resize: vertical;
+	grid-column: 1;
+	grid-row: 1;
+	resize: none;
+	min-height: 3.6em;
 	font: inherit;
 	font-size: 0.82rem;
+	line-height: 1.6;
 	color: var(--text);
-	background: var(--bg);
-	border: 1px solid var(--border);
-	border-radius: 8px;
-	padding: 8px 10px;
+	background: transparent;
+	border: 0;
+	padding: 2px 0;
 	outline: none;
 }
-.chat-input textarea:focus { border-color: var(--accent); }
 .chat-input button {
+	grid-column: 2;
+	grid-row: 1;
 	appearance: none;
 	font: inherit;
 	font-size: 0.78rem;
-	padding: 5px 14px;
-	border-radius: 8px;
+	padding: 6px 14px;
+	border-radius: 0;
 	border: 1px solid var(--border);
 	background: var(--bg);
 	color: var(--text-2);
@@ -1823,6 +1869,7 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 }
 .chat-input button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 :root[data-theme="dark"] .chat-input button.primary { color: #0e1116; }
+.chat-hint { grid-column: 1 / -1; grid-row: 2; font-size: 0.72rem; color: var(--text-3); }
 
 /* Pointer-type gate: on touch these selectors fire on tap and stay latched until the next
    tap, which reads as "stuck". Motion and row tint are hover-only affordances, so they
@@ -1840,12 +1887,13 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 @media (min-width: 1800px) {
 	/* Keep the article/TOC grid unchanged: the chat fills the blank right margin,
 	   flush with the content top and the viewport's bottom/right edges. */
+	:root { --chat-w: min(480px, calc(50vw - 580px)); }
 	.chat {
 		position: fixed;
 		top: var(--topbar-h);
 		right: 0;
 		bottom: 0;
-		width: min(480px, calc(50vw - 580px));
+		width: var(--chat-w);
 		max-height: none;
 		margin: 0;
 		display: flex;
@@ -1853,7 +1901,40 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 		z-index: 20;
 	}
 	.chat-head, .chat-input { flex-shrink: 0; }
-	.chat-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+	/* The composer owns the bottom edge here, so the timeline runs bottom-up: the newest turn
+	   sits next to the input and reading upwards walks back in time. Inline (< 1800px) keeps
+	   the natural newest-first order because the composer sits above the list there. */
+	.chat-list {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		flex-direction: column-reverse;
+	}
+	/* Reversed flow puts the newest turn (DOM head) at the bottom, where the composer's own
+	   hairline already separates the list from the input - so that turn drops its divider. */
+	.chat-list > .chat-turn:first-child { padding-bottom: 0; border-bottom: 0; }
+	/* The drawer owns the bottom-right corner - the composer's Send button sits there. A
+	   floating back-to-top over the panel would cover it, so the button keeps to the
+	   article's gutter, one gap left of the drawer. */
+	.to-top { right: calc(var(--chat-w) + 28px); }
+}
+
+/* Below the drawer breakpoint the panel sits in the flow under the article, where a
+   composer pinned to the bottom edge lands a screenful away from the title the reader
+   just read. It moves up under that heading instead: type at the top, then read the
+   timeline downwards (it is already newest-first), with the hairline flipped to the
+   composer's own bottom edge. */
+@media (max-width: 1799px) {
+	.chat-input {
+		order: 2;
+		margin: 12px calc(var(--chat-px) * -1) 0;
+		padding: 0 var(--chat-px) 12px;
+		border-top: 0;
+		border-bottom: 1px solid var(--border);
+	}
+	.chat-input:focus-within { border-bottom-color: var(--accent); }
+	.chat-list { order: 3; }
 }
 
 @media (max-width: 1279px) {
@@ -1896,7 +1977,7 @@ html[data-export] .content .mermaid-rendered.mermaid-enter {
 	.content { padding: 20px 16px; }
 	.heading-anchor { display: none; }
 	.to-top { right: 16px; bottom: 16px; }
-	.chat { padding: 14px; }
+	.chat { --chat-px: 14px; padding: 14px; }
 	/* The ask panel becomes a bottom drawer; openPanel clears the inline top/left. */
 	.qa-panel {
 		position: fixed;
@@ -4814,10 +4895,12 @@ const PAGE_JS = `
 		try { enhanceCode(turn); renderMermaidBlocks(turn, true); enhanceMedia(turn); } catch (e) { /* enhancements are best-effort */ }
 	}
 
-	// Reversed timeline: the newest message sits at the top of the list, right under
-	// the input, so "show the new message" means the chat area's top edge. force =
-	// false keeps the old guard: only scroll when the area is on screen, so an
-	// arriving answer cannot yank a reader away from the article.
+	// The newest turn is what "show the new message" means, and where it sits depends on the
+	// layout: the drawer reverses the list so it hugs the bottom-edge composer, inline keeps it
+	// at the top under the composer. Asking the head turn to reveal itself works for both,
+	// while a scroll offset does not - scrollTop maps to opposite ends of a reversed flex
+	// container. force = false keeps the old guard: only scroll when the area is on screen, so
+	// an arriving answer cannot yank a reader away from the article.
 	function chatScrollTop(force) {
 		var target = document.getElementById("chat");
 		if (!target) return;
@@ -4826,10 +4909,14 @@ const PAGE_JS = `
 			var vh = window.innerHeight || 0;
 			if (!(rect.top < vh && rect.bottom > 0)) return;
 		}
-		// The wide-screen rail scrolls independently; reveal its newest-first list head too.
+		// The wide-screen rail scrolls independently; reveal its head turn when it overflows
+		// (block "end" lands the turn against the scrollport edge the composer sits on).
 		if (chatList) {
-			try { chatList.scrollTo({ top: 0, behavior: motionOK() ? "smooth" : "auto" }); }
-			catch (e) { chatList.scrollTop = 0; }
+			var newest = chatList.querySelector(".chat-turn");
+			if (newest && chatList.scrollHeight > chatList.clientHeight + 1) {
+				try { newest.scrollIntoView({ behavior: motionOK() ? "smooth" : "auto", block: "end", inline: "nearest" }); }
+				catch (e) { try { newest.scrollIntoView(); } catch (e2) { /* nothing to reveal */ } }
+			}
 		}
 		try { target.scrollIntoView({ behavior: motionOK() ? "smooth" : "auto", block: "start" }); }
 		catch (e) { target.scrollIntoView(); }
@@ -5385,11 +5472,12 @@ ${bodyHtml}
 	${chatUrl ? `<section class="chat" id="chat" aria-label="${escapeHtml(t.chatTitle)}" data-i18n-aria="chatTitle">
 		<div class="chat-head"><span class="chat-title" data-i18n="chatTitle">${escapeHtml(t.chatTitle)}</span></div>
 		<div class="chat-input" id="chatInput">
-			<textarea id="chatText" rows="3" maxlength="2000" placeholder="${escapeHtml(t.chatPlaceholder)}" data-i18n-placeholder="chatPlaceholder"></textarea>
+			<textarea id="chatText" rows="3" maxlength="2000" placeholder="${escapeHtml(t.chatPlaceholder)}" aria-describedby="chatHint" data-i18n-placeholder="chatPlaceholder"></textarea>
 			<button type="button" id="chatSend" class="primary" data-i18n="chatSend">${escapeHtml(t.chatSend)}</button>
+			<div class="chat-hint" id="chatHint" data-i18n="chatHint">${escapeHtml(t.chatHint)}</div>
 		</div>
 		<div class="chat-list" id="chatList" role="log" aria-live="polite" aria-label="${escapeHtml(t.chatLogLabel)}" data-i18n-aria="chatLogLabel">
-			<div class="chat-empty" id="chatEmpty" data-i18n="chatEmpty">${escapeHtml(t.chatEmpty)}</div>
+			<div class="chat-empty" id="chatEmpty"><span class="chat-empty-icon" aria-hidden="true">${icon("chat")}</span><span data-i18n="chatEmpty">${escapeHtml(t.chatEmpty)}</span></div>
 		</div>
 	</section>` : ""}
 </div>
